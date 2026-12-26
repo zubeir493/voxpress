@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\NarratorController as AdminNarratorController;
+use App\Http\Controllers\Admin\PushSubscriptionController as AdminPushSubscriptionController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Narrator\CatalogController as NarratorCatalogController;
@@ -44,6 +45,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/narrators/{narrator}/edit', [AdminNarratorController::class, 'edit'])->name('narrators.edit');
         Route::put('/narrators/{narrator}', [AdminNarratorController::class, 'update'])->name('narrators.update');
         Route::delete('/narrators/{narrator}', [AdminNarratorController::class, 'destroy'])->name('narrators.destroy');
+
+        Route::post('/push-subscriptions', [AdminPushSubscriptionController::class, 'store'])->name('push.store');
+        Route::delete('/push-subscriptions', [AdminPushSubscriptionController::class, 'destroy'])->name('push.destroy');
+        Route::post('/push-subscriptions/test', [AdminPushSubscriptionController::class, 'test'])->name('push.test');
     });
 
     // Narrator / Recitor Routes

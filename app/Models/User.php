@@ -64,6 +64,11 @@ class User extends Authenticatable
         return $this->claimedBooks()->where('status', Book::STATUS_COMPLETED);
     }
 
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
     public function canClaimAnotherBook(): bool
     {
         $max = config('audiobooks.max_active_claims', 1);

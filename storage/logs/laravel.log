@@ -42,3 +42,25 @@
 #18 C:/Users/Zubeyr/.gemini/antigravity/brain/f5c109a7-fc81-48e6-a7aa-bcbef3e69f19/scratch/verify_round2.php(62): App/Http/Controllers/Admin/NarratorController->store(Object(Illuminate/Http/Request))
 #19 {main}
 "} 
+[2026-12-26 16:27:39] local.ERROR: Unable to create the key {"exception":"[object] (Jose\\Component\\Core\\Exception\\RuntimeException(code: 0): Unable to create the key at C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/web-token/jwt-library/Core/Util/ECKey.php:162)
+[stacktrace]
+#0 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/web-token/jwt-library/Core/Util/ECKey.php(134): Jose/Component/Core/Util/ECKey::createECKeyUsingOpenSSL('P-256')
+#1 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/web-token/jwt-library/KeyManagement/JWKFactory.php(333): Jose/Component/Core/Util/ECKey::createECKey('P-256', Array)
+#2 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/minishlink/web-push/src/VAPID.php(191): Jose/Component/KeyManagement/JWKFactory->ec('P-256')
+#3 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/app/Console/Commands/GenerateVapidKeysCommand.php(18): Minishlink/WebPush/VAPID::createVapidKeys()
+#4 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App/Console/Commands/GenerateVapidKeysCommand->handle()
+#5 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate/Container/BoundMethod::{closure:Illuminate/Container/BoundMethod::call():35}()
+#6 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(96): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#7 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Array, Object(Closure))
+#8 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Container/Container.php(799): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Array, Array, NULL)
+#9 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Console/Command.php(211): Illuminate/Container/Container->call(Array)
+#10 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/symfony/console/Command/Command.php(341): Illuminate/Console/Command->execute(Object(Symfony/Component/Console/Input/ArgvInput), Object(Illuminate/Console/OutputStyle))
+#11 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Console/Command.php(180): Symfony/Component/Console/Command/Command->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Illuminate/Console/OutputStyle))
+#12 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/symfony/console/Application.php(1127): Illuminate/Console/Command->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#13 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/symfony/console/Application.php(357): Symfony/Component/Console/Application->doRunCommand(Object(App/Console/Commands/GenerateVapidKeysCommand), Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#14 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/symfony/console/Application.php(196): Symfony/Component/Console/Application->doRun(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#15 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(202): Symfony/Component/Console/Application->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#16 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#17 C:/Users/Zubeyr/AppData/Local/envkit/projects/voxpress/artisan(11): Illuminate/Foundation/Application->handleCommand(Object(Symfony/Component/Console/Input/ArgvInput))
+#18 {main}
+"} 

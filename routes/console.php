@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Artisan;
 
-Artisan::command('voxpress:status', function () {
-    $this->info('VoxPress Studio is configured and ready.');
+Artisan::command('studio:status', function () {
+    $this->info('Studio is configured and ready.');
 });

@@ -12,7 +12,7 @@
                 </svg>
             </div>
             <h1 class="text-[28px] leading-tight tracking-[-0.03em] text-ink font-semibold">
-                VoxPress <span class="text-forest">Studio</span>
+                Studio
             </h1>
             <p class="text-[14px] text-ink-muted mt-1.5">Audiobook production &amp; narration workspace</p>
         </div>
@@ -24,7 +24,7 @@
                 <div>
                     <label for="email" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle mb-1.5">Email Address</label>
                     <input id="email" name="email" type="email" value="<?php echo e(old('email')); ?>" required autofocus autocomplete="email"
-                           placeholder="you@voxpress.test"
+                           placeholder="you@studio.local"
                            class="w-full px-3.5 py-2.5 rounded-lg border border-line-strong/90 bg-surface text-[14px] text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/15 transition">
                     <?php $__errorArgs = ['email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');

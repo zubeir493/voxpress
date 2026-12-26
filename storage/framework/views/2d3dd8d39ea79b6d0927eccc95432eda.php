@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?php echo $__env->yieldContent('title', 'VoxPress Studio'); ?> — VoxPress</title>
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
+    <title><?php if (! empty(trim($__env->yieldContent('title')))): ?><?php echo $__env->yieldContent('title'); ?> — <?php endif; ?> Studio</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004C3F'/%3E%3Crect x='10' y='11' width='2.6' height='10' rx='1.3' fill='%23F4F5F4'/%3E%3Crect x='14.7' y='7.5' width='2.6' height='17' rx='1.3' fill='%23F4F5F4'/%3E%3Crect x='19.4' y='12.5' width='2.6' height='7' rx='1.3' fill='%23F4F5F4'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,10 +94,7 @@
                             <rect x="14" y="7.75" width="2.5" height="4.5" rx="1.25"/>
                         </svg>
                     </span>
-                    <span class="flex items-baseline gap-1.5">
-                        <span class="text-[18px] font-semibold tracking-[-0.025em] text-ink leading-none">VoxPress</span>
-                        <span class="text-[12px] font-medium text-forest leading-none">Studio</span>
-                    </span>
+                    <span class="text-[18px] font-semibold tracking-[-0.025em] text-ink leading-none">Studio</span>
                 </a>
 
                 <nav class="hidden sm:flex items-center gap-1" aria-label="Primary navigation">
@@ -183,9 +181,24 @@
                             <?php endif; ?>
                         </div>
 
-                        <div class="px-4 py-2.5 border-t border-line-soft bg-canvas/60 text-center">
-                            <a href="<?php echo e(route('notifications.index')); ?>" class="text-[12px] font-medium text-forest hover:text-forest-dark">
-                                View all notifications &rarr;
+                        <div class="px-4 py-2.5 border-t border-line-soft bg-canvas/60 flex items-center justify-between gap-2">
+                            <?php if($user->isAdmin()): ?>
+                                <button type="button"
+                                        x-data="pushToggle()"
+                                        x-init="init()"
+                                        @click="toggle()"
+                                        :disabled="busy || state === 'unsupported' || state === 'denied' || state === 'unconfigured'"
+                                        class="text-[12px] font-medium inline-flex items-center gap-1.5 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                                        :class="state === 'subscribed' ? 'text-forest hover:text-forest-dark' : 'text-ink-muted hover:text-forest'">
+                                    <span class="w-1.5 h-1.5 rounded-full"
+                                          :class="state === 'subscribed' ? 'bg-forest' : (state === 'denied' ? 'bg-crimson' : 'bg-line-strong')"></span>
+                                    <span x-text="shortLabel">Push alerts</span>
+                                </button>
+                            <?php else: ?>
+                                <span></span>
+                            <?php endif; ?>
+                            <a href="<?php echo e(route('notifications.index')); ?>" class="text-[12px] font-medium text-forest hover:text-forest-dark shrink-0">
+                                View all &rarr;
                             </a>
                         </div>
                     </div>
@@ -251,6 +264,186 @@
 
         <?php echo $__env->yieldContent('content'); ?>
     </main>
+
+    <?php if(auth()->guard()->check()): ?>
+    <?php if(auth()->user()->isAdmin()): ?>
+    <script>
+        window.StudioPushConfig = {
+            vapidPublicKey: <?php echo \Illuminate\Support\Js::from(config('webpush.vapid.public_key'))->toHtml() ?>,
+            storeUrl: <?php echo \Illuminate\Support\Js::from(route('admin.push.store'))->toHtml() ?>,
+            destroyUrl: <?php echo \Illuminate\Support\Js::from(route('admin.push.destroy'))->toHtml() ?>,
+            testUrl: <?php echo \Illuminate\Support\Js::from(route('admin.push.test'))->toHtml() ?>,
+            swUrl: '/sw.js',
+            csrfToken: <?php echo \Illuminate\Support\Js::from(csrf_token())->toHtml() ?>,
+        };
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const output = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; i++) {
+                output[i] = rawData.charCodeAt(i);
+            }
+            return output;
+        }
+
+        function pushToggle() {
+            return {
+                state: 'loading',
+                busy: false,
+                message: '',
+                messageKind: 'info',
+
+                get shortLabel() {
+                    if (this.busy) return 'Working...';
+                    if (this.state === 'subscribed') return 'Push alerts on';
+                    if (this.state === 'denied') return 'Push blocked';
+                    if (this.state === 'unsupported') return 'Push unavailable';
+                    if (this.state === 'unconfigured') return 'Push not set up';
+                    return 'Enable push alerts';
+                },
+
+                async init() {
+                    const cfg = window.StudioPushConfig;
+                    if (!cfg.vapidPublicKey) {
+                        this.state = 'unconfigured';
+                        return;
+                    }
+                    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                        this.state = 'unsupported';
+                        return;
+                    }
+                    if (Notification.permission === 'denied') {
+                        this.state = 'denied';
+                        return;
+                    }
+                    try {
+                        const reg = await navigator.serviceWorker.register(cfg.swUrl);
+                        const existing = await reg.pushManager.getSubscription();
+                        this.state = existing ? 'subscribed' : 'idle';
+                    } catch {
+                        this.state = 'unsupported';
+                    }
+                },
+
+                async toggle() {
+                    if (this.state === 'subscribed') {
+                        await this.unsubscribe();
+                    } else {
+                        await this.subscribe();
+                    }
+                },
+
+                async subscribe() {
+                    const cfg = window.StudioPushConfig;
+                    this.busy = true;
+                    this.message = '';
+                    try {
+                        const permission = await Notification.requestPermission();
+                        if (permission !== 'granted') {
+                            this.state = permission === 'denied' ? 'denied' : 'idle';
+                            this.messageKind = 'error';
+                            this.message = 'Browser notification permission was not granted.';
+                            return;
+                        }
+
+                        const reg = await navigator.serviceWorker.ready;
+                        const subscription = await reg.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey),
+                        });
+
+                        const json = subscription.toJSON();
+                        const res = await fetch(cfg.storeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken,
+                            },
+                            body: JSON.stringify({
+                                endpoint: json.endpoint,
+                                keys: json.keys,
+                                contentEncoding: (PushManager.supportedContentEncodings && PushManager.supportedContentEncodings[0]) || 'aes128gcm',
+                            }),
+                        });
+
+                        if (!res.ok) {
+                            throw new Error('Failed to save push subscription.');
+                        }
+
+                        this.state = 'subscribed';
+                        this.messageKind = 'success';
+                        this.message = 'Push notifications enabled on this browser.';
+                        window.dispatchEvent(new CustomEvent('studio-push-changed', { detail: { state: 'subscribed' } }));
+                    } catch (err) {
+                        this.messageKind = 'error';
+                        this.message = err.message || 'Could not enable push notifications.';
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+
+                async unsubscribe() {
+                    const cfg = window.StudioPushConfig;
+                    this.busy = true;
+                    this.message = '';
+                    try {
+                        const reg = await navigator.serviceWorker.ready;
+                        const existing = await reg.pushManager.getSubscription();
+                        if (existing) {
+                            await fetch(cfg.destroyUrl, {
+                                method: 'DELETE',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': cfg.csrfToken,
+                                },
+                                body: JSON.stringify({ endpoint: existing.endpoint }),
+                            });
+                            await existing.unsubscribe();
+                        }
+
+                        this.state = 'idle';
+                        this.messageKind = 'info';
+                        this.message = 'Push notifications disabled on this browser.';
+                        window.dispatchEvent(new CustomEvent('studio-push-changed', { detail: { state: 'idle' } }));
+                    } catch (err) {
+                        this.messageKind = 'error';
+                        this.message = err.message || 'Could not disable push notifications.';
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+
+                async sendTest() {
+                    const cfg = window.StudioPushConfig;
+                    this.busy = true;
+                    this.message = '';
+                    try {
+                        const res = await fetch(cfg.testUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken,
+                            },
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        this.messageKind = res.ok ? 'success' : 'error';
+                        this.message = data.message || (res.ok ? 'Test push sent.' : 'Could not send test push.');
+                    } catch {
+                        this.messageKind = 'error';
+                        this.message = 'Could not send test push notification.';
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+            };
+        }
+    </script>
+    <?php endif; ?>
+    <?php endif; ?>
 </body>
 </html>
 <?php /**PATH C:\Users\Zubeyr\AppData\Local\envkit\projects\voxpress\resources\views/layouts/app.blade.php ENDPATH**/ ?>
